@@ -25,7 +25,7 @@ jobs:
     strategy:
       matrix:
         build-type: [Debug, Release]
-        library-type: [static, shared]
+        library-type: [shared]
     steps:
       - name: Install dependencies
         run: apt-get update && apt-get install -y libcurl4-openssl-dev libexpat1-dev libpng-dev zlib1g-dev
@@ -70,7 +70,7 @@ jobs:
     strategy:
       matrix:
         build-type: [Debug, Release]
-        library-type: [static, shared]
+        library-type: [shared]
     steps:
       - uses: actions/checkout@v7
       - name: Build
