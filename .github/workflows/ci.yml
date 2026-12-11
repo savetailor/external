@@ -20,8 +20,8 @@ jobs:
     container:
       image: ghcr.io/steffenl/cxx-builder:1.2
       volumes:
-        - /node20_glibc2.17:/node20_glibc2.17:rw,rshared
-        - /node20_glibc2.17:/__e/node20:ro,rshared
+        - /node24_glibc2.17:/node24_glibc2.17:rw,rshared
+        - /node24_glibc2.17:/__e/node24:ro,rshared
     strategy:
       matrix:
         build-type: [Debug, Release]
@@ -29,16 +29,16 @@ jobs:
     steps:
       - name: Install dependencies
         run: apt-get update && apt-get install -y libcurl4-openssl-dev libexpat1-dev libpng-dev zlib1g-dev
-      - name: Install Node.js 20 for glibc 2.17
+      - name: Install Node.js 24 for glibc 2.17
         run: |
           apt-get install -y curl
-          filename=node-v20.9.0-linux-x64-glibc-217.tar.xz
-          sha256_digest=60342b998325c2fa812741c4618374e039c54c4eab942032a028f08649debb23
-          curl -sSLO "https://unofficial-builds.nodejs.org/download/release/v20.9.0/${filename}"
+          filename=node-v24.24.0-linux-x64-glibc-217.tar.xz
+          sha256_digest=49e08a93c946511a92b25ee77e35b7856089c5c8c654c01f69a59b8b273e4855
+          curl -sSLO "https://unofficial-builds.nodejs.org/download/release/v24.24.0/${filename}"
           echo "${sha256_digest} *${filename}" | sha256sum -c -
-          tar -xf "${filename}" --strip-components 1 -C /node20_glibc2.17
-          ldd /__e/node20/bin/node
-      - uses: actions/checkout@v4
+          tar -xf "${filename}" --strip-components 1 -C /node24_glibc2.17
+          ldd /__e/node24/bin/node
+      - uses: actions/checkout@v7
       - name: Build
         env:
           GCLOUD_BUCKET: ${{ vars.GCLOUD_BUCKET }}
@@ -59,7 +59,7 @@ jobs:
           build_type=$(echo '${{ matrix.build-type }}' | tr '[:upper:]' '[:lower:]')
           library_type="${{ matrix.library-type }}"
           (cd install && tar --create --xz "--file=../dist/${ASSET_NAME_PREFIX}${RELEASE_VERSION}-${os}.${arch}.${library_type}.${build_type}.tar.xz" *)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'push' && matrix.library-type == 'shared'
         with:
           name: dist-${{ runner.os }}-${{ matrix.build-type }}-${{ matrix.library-type }}
@@ -72,7 +72,7 @@ jobs:
         build-type: [Debug, Release]
         library-type: [static, shared]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build
         env:
           GCLOUD_BUCKET: ${{ vars.GCLOUD_BUCKET }}
@@ -93,7 +93,7 @@ jobs:
           build_type=$(echo '${{ matrix.build-type }}' | tr '[:upper:]' '[:lower:]')
           library_type="${{ matrix.library-type }}"
           (cd install && tar --create --xz "--file=../dist/${ASSET_NAME_PREFIX}${RELEASE_VERSION}-${os}.${arch}.${library_type}.${build_type}.tar.xz" *)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'push' && matrix.library-type == 'shared'
         with:
           name: dist-${{ runner.os }}-${{ matrix.build-type }}-${{ matrix.library-type }}
@@ -108,9 +108,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           path: dist
